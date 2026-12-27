@@ -1,0 +1,30 @@
+name: Sync CV PDF
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sync-cv.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download new CV from preview
+        run: curl -fsSL https://portfoliox-dafwek-preview.freebuff.site/assets/Robilla_CV.pdf -o /tmp/newcv.pdf
+      - name: Check checksum
+        run: echo "9ddfec4677f112ea9dc1f4ffd51a6e1995f6880cd7ff458d9a4ce674668c44a3  /tmp/newcv.pdf" | sha256sum -c -
+      - name: Commit and push
+        run: |
+          cp /tmp/newcv.pdf public/assets/Robilla_CV.pdf
+          git config user.name "Prince Rode D. Robilla"
+          git config user.email "princerobilla.codex@gmail.com"
+          git add public/assets/Robilla_CV.pdf
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Update CV phone number to 0935 126 3943"
+          git push
