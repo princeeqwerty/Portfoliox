@@ -1,0 +1,34 @@
+name: Seed site files
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Copy site files from the preview deploy
+        run: |
+          set -euo pipefail
+          base="https://portfoliox-dafwek-preview.freebuff.site"
+          files="index.html styles.css app.js favicon.svg og.jpg fonts/fraunces-latin.woff2 fonts/instrument-sans-latin.woff2 fonts/OFL-Fraunces.txt fonts/OFL-InstrumentSans.txt assets/Robilla_CV.pdf assets/portrait.webp assets/attendance-hero.webp assets/screener-student.webp assets/tictactoe-win.webp"
+          for f in $files; do
+            if [ ! -s "public/$f" ]; then
+              mkdir -p "public/$(dirname "$f")"
+              curl -fsSL "$base/$f" -o "public/$f"
+            fi
+          done
+          if [ -n "$(git status --porcelain public)" ]; then
+            git config user.name "Prince Rode D. Robilla"
+            git config user.email "princerobilla.codex@gmail.com"
+            git add public
+            git commit -m "Add portfolio site files"
+            git push
+          fi
